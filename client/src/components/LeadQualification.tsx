@@ -19,7 +19,7 @@ const leads = [
   { initials: "SF", name: "Sara Farooq", source: "Meta lead form", score: 48, status: "Nurture", route: "Follow-up flow", response: "3-day sequence" },
 ];
 
-const staticWorkflowVideoUrl = import.meta.env.VITE_WORKFLOW_VIDEO_URL;
+const staticWorkflowVideoUrl = import.meta.env.VITE_WORKFLOW_VIDEO_URL || "/assets/lead-qualification-workflow-pages.mp4";
 
 function scoreTone(score: number) {
   if (score >= 80) return "text-emerald-300 border-emerald-400/25 bg-emerald-400/10";
