@@ -1,0 +1,31 @@
+# Copy this file to .env and replace every placeholder before production deployment.
+
+# Runtime
+NODE_ENV=production
+PORT=3000
+
+# MySQL 8+ database. Create a dedicated database and user before running migrations.
+DATABASE_URL=mysql://flowmatic_user:replace-with-strong-password@127.0.0.1:3306/flowmatic
+
+# Generate a strong value with: openssl rand -base64 48
+JWT_SECRET=replace-with-a-long-random-secret
+
+# Manus OAuth — required only when retaining the included owner-only upload sign-in flow.
+# Set the callback URL in your OAuth application to: https://YOUR_DOMAIN/api/oauth/callback
+VITE_APP_ID=replace-with-oauth-app-id
+OAUTH_SERVER_URL=https://your-oauth-server.example.com
+VITE_OAUTH_PORTAL_URL=https://your-oauth-portal.example.com
+OWNER_OPEN_ID=replace-with-owner-open-id
+OWNER_NAME=Affan Khan
+
+# Standard S3-compatible object storage for permanent demo video uploads.
+# The object origin below must allow public GET requests, for example via CloudFront or a public bucket.
+S3_BUCKET=flowmatic-media
+S3_REGION=us-east-1
+S3_ACCESS_KEY_ID=replace-with-s3-access-key-id
+S3_SECRET_ACCESS_KEY=replace-with-s3-secret-access-key
+S3_PUBLIC_BASE_URL=https://cdn.example.com
+
+# Optional for S3-compatible providers such as Cloudflare R2, Backblaze B2, or MinIO.
+# S3_ENDPOINT=https://<account-or-host>.r2.cloudflarestorage.com
+# S3_FORCE_PATH_STYLE=true
