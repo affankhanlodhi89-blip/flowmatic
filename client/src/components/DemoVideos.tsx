@@ -19,6 +19,7 @@ const videos = [
     description: "Watch how a lead is captured, qualified, and replied to automatically — even at 2am.",
     duration: "2:34",
     tag: "WhatsApp Automation",
+    staticVideoUrl: "/assets/whatsapp-lead-bot-pages.mp4",
   },
   {
     slot: "form-to-crm-routing" as const,
@@ -27,6 +28,7 @@ const videos = [
     description: "New inquiry hits your form and lands in your CRM in under 3 seconds. Zero manual entry.",
     duration: "1:52",
     tag: "Lead Routing",
+    staticVideoUrl: "/assets/form-to-crm-routing-pages.mp4",
   },
   {
     slot: "multi-agent-ai-system" as const,
@@ -35,6 +37,7 @@ const videos = [
     description: "My multi-agent system researching, drafting, and executing tasks autonomously.",
     duration: "3:18",
     tag: "AI Agents",
+    staticVideoUrl: "/assets/multi-agent-ai-system-pages.mp4",
   },
   {
     slot: "property-matching" as const,
@@ -43,6 +46,7 @@ const videos = [
     description: "Buyer preferences analyzed and matching properties surfaced in seconds.",
     duration: "2:10",
     tag: "Real Estate",
+    staticVideoUrl: "/assets/property-matching-pages.mp4",
   },
 ] as const;
 
@@ -100,6 +104,7 @@ export default function DemoVideos() {
               <VideoCard
                 {...video}
                 savedVideo={savedVideos.find((item) => item.slot === video.slot) as StoredVideo | undefined}
+                staticVideoUrl={video.staticVideoUrl}
                 isAdmin={isAdmin}
                 isStaticDeployment={isStaticDeployment}
                 isSaving={savingSlot === video.slot}
@@ -131,6 +136,7 @@ function VideoCard({
   duration,
   tag,
   savedVideo,
+  staticVideoUrl,
   isAdmin,
   isStaticDeployment,
   isSaving,
@@ -143,6 +149,7 @@ function VideoCard({
   duration: string;
   tag: string;
   savedVideo?: StoredVideo;
+  staticVideoUrl: string;
   isAdmin: boolean;
   isStaticDeployment: boolean;
   isSaving: boolean;
@@ -150,6 +157,8 @@ function VideoCard({
 }) {
   const [hovered, setHovered] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const playbackUrl = savedVideo?.storageUrl ?? (isStaticDeployment ? staticVideoUrl : undefined);
+  const playbackLabel = savedVideo?.fileName ?? (playbackUrl ? "Bundled Cloudflare Pages video" : undefined);
 
   const chooseVideo = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -166,8 +175,8 @@ function VideoCard({
       className="glass group w-full overflow-hidden rounded-xl text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[oklch(0.65_0.18_250/0.3)] focus-within:ring-2 focus-within:ring-ring"
     >
       <div className="relative aspect-video overflow-hidden bg-[oklch(0.15_0.025_260)]">
-        {savedVideo ? (
-          <video controls preload="metadata" src={savedVideo.storageUrl} className="h-full w-full object-cover" />
+        {playbackUrl ? (
+          <video controls preload="metadata" src={playbackUrl} className="h-full w-full object-cover" />
         ) : (
           <>
             <div className="grid-pattern-sm absolute inset-0 opacity-40" />
@@ -187,15 +196,19 @@ function VideoCard({
         <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/8 pt-3">
           <input ref={inputRef} type="file" accept="video/mp4,video/webm,video/quicktime" onChange={chooseVideo} className="sr-only" aria-label={`Upload ${title} video`} />
-          {savedVideo ? (
-            <div className="flex min-w-0 items-center gap-2 text-[11px] text-emerald-300"><Film size={13} className="shrink-0" /><span className="truncate">{savedVideo.fileName}</span></div>
+          {playbackLabel ? (
+            <div className="flex min-w-0 items-center gap-2 text-[11px] text-emerald-300"><Film size={13} className="shrink-0" /><span className="truncate">{playbackLabel}</span></div>
           ) : (
             <span className="text-[11px] text-muted-foreground">MP4, WebM or MOV</span>
           )}
-          <button type="button" disabled={isSaving || isStaticDeployment} onClick={() => isAdmin ? inputRef.current?.click() : startLogin()} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[oklch(0.65_0.18_250/0.32)] bg-[oklch(0.65_0.18_250/0.10)] px-2.5 py-1.5 text-[11px] font-medium text-[oklch(0.80_0.13_220)] transition-colors hover:bg-[oklch(0.65_0.18_250/0.18)] disabled:cursor-not-allowed disabled:opacity-60">
-            {isSaving ? <Loader2 size={12} className="animate-spin" /> : isAdmin ? <Upload size={12} /> : <LockKeyhole size={12} />}
-            {isSaving ? "Saving…" : isStaticDeployment ? "Server-only upload" : isAdmin ? savedVideo ? "Replace video" : "Upload video" : "Owner upload"}
-          </button>
+          {isStaticDeployment ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300"><Film size={12} />Playback live</span>
+          ) : (
+            <button type="button" disabled={isSaving} onClick={() => isAdmin ? inputRef.current?.click() : startLogin()} className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[oklch(0.65_0.18_250/0.32)] bg-[oklch(0.65_0.18_250/0.10)] px-2.5 py-1.5 text-[11px] font-medium text-[oklch(0.80_0.13_220)] transition-colors hover:bg-[oklch(0.65_0.18_250/0.18)] disabled:cursor-not-allowed disabled:opacity-60">
+              {isSaving ? <Loader2 size={12} className="animate-spin" /> : isAdmin ? <Upload size={12} /> : <LockKeyhole size={12} />}
+              {isSaving ? "Saving…" : isAdmin ? savedVideo ? "Replace video" : "Upload video" : "Owner upload"}
+            </button>
+          )}
         </div>
       </div>
     </article>
